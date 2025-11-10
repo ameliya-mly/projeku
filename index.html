@@ -1,1 +1,114 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Selamat Datang!</title>
+  <style>
+    :root{
+      --bg1:#ff5f6d;
+      --bg2:#ffc371;
+      --card: rgba(255,255,255,0.12);
+      --glass: rgba(255,255,255,0.08);
+      --accent1:#7b2ff7;
+      --accent2:#ff6fd8;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;color:#fff}
+    body{
+      background: radial-gradient( circle at 10% 20%, rgba(255,255,255,0.06), transparent 10% ),
+                  linear-gradient(135deg,var(--bg1), var(--bg2));
+      display:flex;align-items:center;justify-content:center;overflow:hidden;
+    }
+    .wrapper{position:relative;padding:48px;border-radius:20px;background:linear-gradient(135deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));backdrop-filter: blur(6px);box-shadow: 0 8px 30px rgba(0,0,0,0.35);text-align:center;max-width:900px;width:94%;}
+    h1{font-size:clamp(2rem,6vw,4rem);margin:0;background:linear-gradient(90deg,var(--accent1), var(--accent2), #ffd86f);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:1px}
+    p{margin:.6rem 0 1.2rem;font-size:clamp(1rem,2.5vw,1.25rem);opacity:0.95}
+    .cta{display:inline-block;padding:.7rem 1.4rem;border-radius:999px;background:linear-gradient(90deg,#fff8, #ffffff22);color:#fff;text-decoration:none;font-weight:600;border:1px solid rgba(255,255,255,0.12)}
 
+    /* floating colorful blobs */
+    .blob{position:absolute;border-radius:50%;filter:blur(30px);opacity:.85;mix-blend-mode:screen}
+    .blob.one{width:360px;height:360px;left:-90px;top:-120px;background:radial-gradient(circle at 30% 30%, #ff9a9e, #ff6a88)}
+    .blob.two{width:260px;height:260px;right:-80px;bottom:-100px;background:radial-gradient(circle at 70% 70%, #7b2ff7, #ff6fd8)}
+    .blob.three{width:160px;height:160px;left:20%;bottom:10%;background:radial-gradient(circle at 40% 40%, #6ee7b7, #00d4ff)}
+    @keyframes floaty{0%{transform:translateY(0px)}50%{transform:translateY(-18px)}100%{transform:translateY(0px)}}
+    .blob{animation:floaty 6s ease-in-out infinite}
+
+    /* confetti canvas overlay */
+    canvas{position:fixed;inset:0;pointer-events:none}
+    .credit{position:fixed;left:12px;bottom:12px;font-size:.8rem;opacity:.8}
+
+    /* responsive */
+    @media (max-width:520px){.wrapper{padding:28px;border-radius:16px}.cta{padding:.6rem 1rem}}
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <div class="blob one" aria-hidden="true"></div>
+  <div class="blob two" aria-hidden="true"></div>
+  <div class="blob three" aria-hidden="true"></div>
+
+  <main class="wrapper" role="main" aria-labelledby="welcome">
+    <h1 id="welcome">Selamat Datang!</h1>
+    <p>Selamat datang di halaman penuh warna — semoga harimu cerah dan kreatif. Klik tombol di bawah untuk mulai.</p>
+    <a class="cta" href="#">Mulai</a>
+  </main>
+
+  <div class="credit">Dibuat dengan warna-warni ❤️</div>
+
+  <script>
+    // Simple confetti animation (lightweight)
+    (function(){
+      const canvas = document.getElementById('confetti');
+      const ctx = canvas.getContext('2d');
+      let W = canvas.width = innerWidth;
+      let H = canvas.height = innerHeight;
+      const colors = ['#ff6b6b','#ffd93d','#6be7d4','#7b2ff7','#ff6fd8','#4dd0e1'];
+      const pieces = [];
+      const NUM = Math.floor(Math.max(30, Math.min(120, W/10)));
+      function rand(min,max){return Math.random()*(max-min)+min}
+      function Piece(){
+        this.x = rand(0,W);
+        this.y = rand(-H,0);
+        this.w = rand(6,12);
+        this.h = rand(8,18);
+        this.color = colors[Math.floor(rand(0,colors.length))];
+        this.tilt = rand(-0.3,0.3);
+        this.vx = rand(-0.5,0.5);
+        this.vy = rand(1,3);
+        this.rot = rand(0,360);
+        this.omega = rand(-6,6);
+      }
+      for(let i=0;i<NUM;i++) pieces.push(new Piece());
+
+      function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight}
+      addEventListener('resize',resize);
+
+      let last=0;
+      function draw(t){
+        requestAnimationFrame(draw);
+        const dt = (t-last)/16.666; last = t;
+        ctx.clearRect(0,0,W,H);
+        for(let p of pieces){
+          p.x += p.vx*dt;
+          p.y += p.vy*dt;
+          p.rot += p.omega*dt;
+          if(p.y>H+40 || p.x<-50 || p.x>W+50){
+            Object.assign(p,new Piece()); p.y = rand(-100, -10);
+          }
+          ctx.save();
+          ctx.translate(p.x,p.y);
+          ctx.rotate(p.rot*Math.PI/180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+          ctx.restore();
+        }
+      }
+      requestAnimationFrame(draw);
+
+      // small accessibility: stop confetti if user prefers reduced motion
+      const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+      if(mq.matches){cancelAnimationFrame(draw)}
+    })();
+  </script>
+</body>
+</html>
